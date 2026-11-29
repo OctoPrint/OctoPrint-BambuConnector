@@ -847,20 +847,24 @@ class ConnectedBambuPrinter(
                     pass
 
     def _to_storage_thumbnail(self, path: str) -> StorageThumbnail:
-        name = path
-        if "/" in path:
-            name = path.rsplit("/", maxsplit=1)[1]
-        stat = os.stat(path)
-        mime = "image/png"
+        try:
+            name = path
+            self._logger.debug(f"Fetching thumbnail for {path}")
+            if "/" in path:
+                name = path.rsplit("/", maxsplit=1)[1]
+            stat = os.stat(os.path.join(self._thumbs_cache_folder, path))
+            mime = "image/png"
 
-        return StorageThumbnail(
-            name=name,
-            printable=path,
-            sizehint="",
-            mime=mime,
-            size=stat.st_size,
-            last_modified=int(stat.st_mtime),
-        )
+            return StorageThumbnail(
+                name=name,
+                printable=path,
+                sizehint="",
+                mime=mime,
+                size=stat.st_size,
+                last_modified=int(stat.st_mtime),
+            )
+        except Exception as exc:
+            self._logger.debug(exc)
 
     def _fetch_thumbnails(self, path: str):
         if not path.endswith(".3mf"):
